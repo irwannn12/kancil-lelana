@@ -1,0 +1,351 @@
+:root {
+            --font-story: 'Berkshire Swash', 'Fredoka', serif;
+            --font-display: 'Fredoka', system-ui, sans-serif;
+            --font-body: 'Nunito', system-ui, sans-serif;
+            --emerald-leaf: #22C55E;
+            --sunshine-gold: #FACC15;
+            --amber-magic: #F59E0B;
+            --coral-berry: #FB7185;
+            --sky-turquoise: #38BDF8;
+            --ocean-deep: #0B4F8A;
+            --ocean-mid: #1474B8;
+            --warm-cream: #FFFBEB;
+            --deep-forest: #0F172A;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background:
+                radial-gradient(circle at 15% 12%, rgba(74, 222, 128, 0.35), transparent 34%),
+                radial-gradient(circle at 85% 18%, rgba(250, 204, 21, 0.20), transparent 28%),
+                radial-gradient(circle at 50% 95%, rgba(34, 197, 94, 0.32), transparent 42%),
+                linear-gradient(170deg, #064E3B 0%, #0F766E 36%, #15803D 72%, #4ADE80 100%);
+            color: var(--deep-forest);
+            overflow-x: hidden;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-story {
+            font-family: var(--font-story);
+            letter-spacing: 0.02em;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-display {
+            font-family: var(--font-display);
+        }
+
+        /* Magical Glass Card */
+        .glass-magic {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.38);
+            box-shadow: 0 18px 40px rgba(7, 36, 70, 0.32);
+        }
+
+        .story-frame {
+            border: 10px solid #ffffff;
+            border-radius: 2.25rem;
+            box-shadow: 0 18px 36px rgba(5, 38, 72, 0.38), inset 0 0 24px rgba(56, 189, 248, 0.25);
+            transform: rotate(-2deg);
+        }
+
+        /* Kayon (Gunungan) Curtain Animation */
+        .kayon-curtain {
+            transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1), opacity 1s ease;
+        }
+
+        .kayon-open-left {
+            transform: translateX(-115%) rotate(-10deg);
+            opacity: 0;
+        }
+
+        .kayon-open-right {
+            transform: translateX(115%) rotate(10deg);
+            opacity: 0;
+        }
+
+        /* Playful Ambient Animations */
+        @keyframes floatSoft {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(-1deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(1deg);
+            }
+        }
+
+        @keyframes bounceHappy {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            30% {
+                transform: translateY(-20px) scale(1.08, 0.92);
+            }
+
+            60% {
+                transform: translateY(-5px) scale(0.95, 1.05);
+            }
+        }
+
+        @keyframes shakeSad {
+
+            0%,
+            100% {
+                transform: translateX(0) rotate(0deg);
+            }
+
+            25% {
+                transform: translateX(-7px) rotate(-5deg);
+            }
+
+            75% {
+                transform: translateX(7px) rotate(5deg);
+            }
+        }
+
+        @keyframes earWiggle {
+
+            0%,
+            88%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            94% {
+                transform: rotate(10deg);
+            }
+        }
+
+        @keyframes blinkEyes {
+
+            0%,
+            94%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            97% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        @keyframes cloudDrift {
+
+            0%,
+            100% {
+                transform: translateX(0px);
+            }
+
+            50% {
+                transform: translateX(18px);
+            }
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: scale(0.85) rotate(0deg);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.15) rotate(15deg);
+            }
+        }
+
+        .kancil-idle {
+            animation: floatSoft 3s ease-in-out infinite;
+        }
+
+        .kancil-happy {
+            animation: bounceHappy 0.6s ease-in-out 2;
+        }
+
+        .kancil-sad {
+            animation: shakeSad 0.5s ease-in-out 2;
+        }
+
+        .kancil-ear-l {
+            transform-origin: 42% 32%;
+            animation: earWiggle 3.8s ease-in-out infinite;
+        }
+
+        .kancil-ear-r {
+            transform-origin: 58% 32%;
+            animation: earWiggle 4.1s ease-in-out infinite reverse;
+        }
+
+        .kancil-eye {
+            transform-origin: center;
+            animation: blinkEyes 4.5s infinite;
+        }
+
+        .cloud-drift {
+            animation: cloudDrift 7s ease-in-out infinite;
+        }
+
+        .star-twinkle {
+            animation: twinkle 2.4s ease-in-out infinite;
+        }
+
+        /* Interactive Hotspot Pulse */
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.9);
+            }
+
+            50% {
+                transform: scale(1.09);
+                box-shadow: 0 0 0 14px rgba(250, 204, 21, 0);
+            }
+        }
+
+        .hotspot-pulse {
+            animation: pulseGlow 1.6s infinite;
+        }
+
+        /* Confetti */
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(760deg) scale(0.8);
+                opacity: 0.2;
+            }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiFall linear forwards;
+        }
+
+        /* 3D Candy-like Tactile Game Buttons */
+        .btn-game {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        .btn-game:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22) !important;
+        }
+
+        .btn-game:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        /* Soft Card Pop */
+        .card-candy {
+            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08), 0 14px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Karaoke Highlight */
+        .lyric-active {
+            background: linear-gradient(90deg, #FEF08A, #FDE047, #FDBA74);
+            color: #78350F;
+            transform: scale(1.04);
+            border-color: #EAB308;
+            box-shadow: 0 6px 16px rgba(234, 179, 8, 0.42);
+        }
+
+        .lyric-complete {
+            color: #0F172A;
+            border-width: 2px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Batik subtle border pattern */
+        .batik-border {
+            background-image:
+                radial-gradient(#F59E0B 1.6px, transparent 1.6px),
+                radial-gradient(#FB7185 1.4px, #FFFBEB 1.4px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* Water ripple animation for Pos 1 & Taman Gurit */
+        @keyframes waterRipple {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .water-shimmer {
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9, #7dd3fc, #0284c7, #38bdf8);
+            background-size: 220% 100%;
+            animation: waterRipple 4s ease-in-out infinite;
+        }
+
+        /* Kancil walking animation for Taman Gurit transition */
+        @keyframes kancilWalk {
+            0% {
+                transform: translateX(-22vw) translateY(0);
+            }
+            25% {
+                transform: translateX(-8vw) translateY(-10px);
+            }
+            50% {
+                transform: translateX(6vw) translateY(0);
+            }
+            75% {
+                transform: translateX(18vw) translateY(-10px);
+            }
+            100% {
+                transform: translateX(0vw) translateY(0);
+            }
+        }
+
+        .kancil-walk-in {
+            animation: kancilWalk 2.6s ease-out 1 forwards;
+        }
+
+        /* Wrong shake & Correct pop */
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .card-shake {
+            animation: cardShake 0.35s ease-in-out 2;
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .card-pop {
+            animation: cardPop 0.4s ease-in-out 1;
+        }

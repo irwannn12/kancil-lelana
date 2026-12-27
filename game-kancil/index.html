@@ -1,0 +1,1810 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kancil Lelana: Dolanan Crita lan Gurit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Berkshire Swash (dongeng magis), Fredoka (ceria/anak) & Nunito (mudah dibaca) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="text-slate-800 antialiased">
+    <!-- TOP NAVIGATION BAR (Always accessible) -->
+    <header
+      id="top-bar"
+      class="hidden sticky top-0 z-40 bg-[#064E3B]/85 backdrop-blur-md border-b-2 border-emerald-300/40 shadow-lg px-3 py-2 sm:px-6"
+    >
+      <div
+        class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2"
+      >
+        <!-- Brand / Back to Map -->
+        <div class="flex items-center gap-2">
+          <button
+            onclick="showScreen('map')"
+            class="btn-game bg-amber-400 text-slate-900 font-display font-bold px-3 py-1.5 rounded-2xl shadow-[0_4px_0_#b45309] text-sm sm:text-base flex items-center gap-1.5"
+          >
+            <span>🗺️</span> <span class="hidden sm:inline">Peta Kebon</span>
+          </button>
+          <span
+            class="font-story text-white text-lg sm:text-2xl leading-tight drop-shadow"
+            >Kancil Lelana</span
+          >
+        </div>
+
+        <!-- Controls: Stars & Audio -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Star Counter -->
+          <div
+            class="bg-yellow-100 border-2 border-yellow-400 px-3 py-1 rounded-2xl flex items-center gap-1.5 font-display font-bold text-amber-700 text-sm sm:text-base shadow-inner"
+          >
+            <span class="text-lg animate-pulse">⭐</span>
+            <span id="star-count">0</span>
+          </div>
+
+          <!-- Language Selector -->
+          <div
+            class="bg-white/90 rounded-2xl p-1 flex items-center gap-1 shadow-inner"
+          >
+            <button
+              id="lang-ngoko-btn"
+              onclick="setLanguage('ngoko')"
+              class="px-2.5 py-1 rounded-xl transition-all bg-amber-500 text-white shadow-sm font-display font-bold text-xs"
+            >
+              Ngoko
+            </button>
+            <button
+              id="lang-krama-btn"
+              onclick="setLanguage('krama')"
+              class="px-2.5 py-1 rounded-xl transition-all text-amber-800 font-display font-bold text-xs"
+            >
+              Krama
+            </button>
+          </div>
+
+          <!-- Audio Mute Button -->
+          <button
+            id="mute-btn"
+            onclick="AudioEngine.toggleMute()"
+            class="btn-game bg-sky-500 text-white p-2 rounded-2xl shadow-[0_4px_0_#0369a1] text-base leading-none"
+            title="Musik Gamelan"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOAST / MESSAGE BOX (No alert() allowed!) -->
+    <div
+      id="toast-box"
+      class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4"
+    >
+      <div
+        id="toast-content"
+        class="bg-white border-4 border-amber-400 rounded-3xl px-5 py-3 shadow-2xl flex items-center gap-3 font-display font-bold text-slate-800 text-sm sm:text-base"
+      >
+        <span id="toast-icon" class="text-2xl">⭐</span>
+        <span id="toast-text">Wah, pinter banget!</span>
+      </div>
+    </div>
+
+    <!-- FLOATING KANCIL GUIDE BAR (Shows on Pos 1-4) -->
+    <div id="kancil-guide" class="hidden max-w-5xl mx-auto px-3 pt-3 sm:px-6">
+      <div
+        class="bg-white/95 border-4 border-emerald-300 rounded-3xl p-2.5 sm:p-3.5 shadow-md flex items-center gap-3"
+      >
+        <div
+          id="guide-kancil-avatar"
+          class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 kancil-idle"
+        >
+          <!-- Kancil SVG injected by JS -->
+        </div>
+        <div
+          class="flex-1 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5 sm:p-3 relative"
+        >
+          <div
+            class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-r-[10px] border-r-emerald-200 border-b-[8px] border-b-transparent"
+          ></div>
+          <p
+            id="guide-text"
+            class="text-emerald-900 font-bold text-xs sm:text-base leading-snug"
+          >
+            Halo, kanca-kanca! Ayo semangat sinau!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-5xl mx-auto px-3 py-4 sm:px-6 sm:py-6">
+      <!-- ============================================================ -->
+      <!-- SCREEN 1: INTRO / LAYAR PEMBUKA (ANIMASI KAYON)              -->
+      <!-- ============================================================ -->
+      <section
+        id="screen-intro"
+        class="relative min-h-[88vh] flex flex-col items-center justify-center rounded-[2.75rem] overflow-hidden shadow-[0_24px_60px_rgba(3,32,20,0.55)] border-4 border-white/60 bg-gradient-to-b from-[#064E3B] via-[#15803D] to-[#4ADE80] p-4 sm:p-8 text-center"
+      >
+        <!-- Decorative Forest Canopy, Sun, Clouds & Twinkling Stars -->
+        <div
+          class="absolute top-6 left-8 w-16 h-16 sm:w-20 sm:h-20 bg-yellow-300 rounded-full shadow-[0_0_55px_#FACC15]"
+        ></div>
+        <div class="absolute top-10 right-10 text-5xl opacity-90 cloud-drift">
+          ☁️
+        </div>
+        <div
+          class="absolute top-24 left-24 text-4xl opacity-80 cloud-drift"
+          style="animation-delay: 1.5s"
+        >
+          ☁️
+        </div>
+        <div
+          class="absolute bottom-0 inset-x-0 h-28 sm:h-36 bg-gradient-to-t from-[#064E3B] via-[#14532D]/85 to-transparent pointer-events-none"
+        ></div>
+        <div
+          class="absolute bottom-2 left-3 sm:left-8 text-6xl sm:text-7xl opacity-90 pointer-events-none select-none"
+        >
+          🌳
+        </div>
+        <div
+          class="absolute bottom-4 left-20 sm:left-28 text-4xl sm:text-5xl opacity-85 pointer-events-none select-none"
+        >
+          🌿
+        </div>
+        <div
+          class="absolute bottom-2 right-3 sm:right-8 text-6xl sm:text-7xl opacity-90 pointer-events-none select-none"
+        >
+          🌲
+        </div>
+        <div
+          class="absolute bottom-4 right-20 sm:right-28 text-4xl sm:text-5xl opacity-85 pointer-events-none select-none"
+        >
+          🌺
+        </div>
+        <div
+          class="absolute top-1/2 left-6 text-3xl star-twinkle pointer-events-none"
+        >
+          🍃
+        </div>
+        <div
+          class="absolute bottom-20 left-14 text-2xl star-twinkle pointer-events-none"
+        >
+          ✨
+        </div>
+        <div
+          class="absolute bottom-24 right-14 text-2xl star-twinkle pointer-events-none"
+          style="animation-delay: 1s"
+        >
+          ⭐
+        </div>
+        <div
+          id="kayon-left"
+          class="kayon-curtain absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-amber-900 via-amber-800 to-amber-700 z-30 flex items-center justify-end pr-1 border-r-4 border-yellow-400 pointer-events-none"
+        >
+          <svg viewBox="0 0 120 240" class="h-4/5 w-auto opacity-95">
+            <path
+              d="M120 10 C80 40, 20 110, 10 180 C10 215, 50 230, 120 230 Z"
+              fill="#fef3c7"
+              stroke="#f59e0b"
+              stroke-width="5"
+            />
+            <path
+              d="M120 40 C85 70, 45 120, 35 175 C35 200, 70 210, 120 210 Z"
+              fill="#d97706"
+              opacity="0.4"
+            />
+            <circle cx="85" cy="140" r="14" fill="#92400e" />
+            <path
+              d="M120 75 Q90 105 70 155"
+              stroke="#92400e"
+              stroke-width="4"
+              fill="none"
+            />
+          </svg>
+        </div>
+        <div
+          id="kayon-right"
+          class="kayon-curtain absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-amber-900 via-amber-800 to-amber-700 z-30 flex items-center justify-start pl-1 border-l-4 border-yellow-400 pointer-events-none"
+        >
+          <svg viewBox="0 0 120 240" class="h-4/5 w-auto opacity-95">
+            <path
+              d="M0 10 C40 40, 100 110, 110 180 C110 215, 70 230, 0 230 Z"
+              fill="#fef3c7"
+              stroke="#f59e0b"
+              stroke-width="5"
+            />
+            <path
+              d="M0 40 C35 70, 75 120, 85 175 C85 200, 50 210, 0 210 Z"
+              fill="#d97706"
+              opacity="0.4"
+            />
+            <circle cx="35" cy="140" r="14" fill="#92400e" />
+            <path
+              d="M0 75 Q30 105 50 155"
+              stroke="#92400e"
+              stroke-width="4"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        <!-- Tombol Klik untuk Membuka Tirai Kayon -->
+        <button
+          id="kayon-open-btn"
+          onclick="openKayon()"
+          class="absolute z-40 btn-game bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-500 text-amber-950 font-display font-extrabold text-lg sm:text-xl px-7 py-3.5 rounded-full shadow-[0_6px_0_#9a3412,0_12px_28px_rgba(0,0,0,0.45)] border-4 border-white flex items-center gap-2"
+        >
+          <span>✨ Klik kanggo Mbukak</span>
+        </button>
+
+        <!-- Intro Content -->
+        <div class="relative z-10 flex flex-col items-center max-w-2xl">
+          <span
+            class="inline-block bg-white/20 backdrop-blur-md text-yellow-200 border border-white/40 font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-md mb-3 tracking-wide uppercase"
+          >
+            Game Petualangan Sastra Jawa • Prosa & Puisi • Pembuka (2 Menit)
+          </span>
+          <h1
+            class="font-story text-5xl sm:text-7xl text-white drop-shadow-[0_6px_14px_rgba(5,32,64,0.65)] leading-tight"
+          >
+            Kancil Lelana
+          </h1>
+          <p
+            class="font-display font-semibold text-lg sm:text-2xl text-yellow-300 mt-1 mb-5 drop-shadow"
+          >
+            Dolanan Crita lan Gurit
+          </p>
+
+          <!-- Big Animated Kancil Mascot inside Tilted Storybook Frame -->
+          <div
+            class="story-frame bg-gradient-to-b from-sky-200 to-emerald-200 p-4 mb-5 relative"
+          >
+            <div class="absolute -top-5 -right-5 text-4xl star-twinkle">🌞</div>
+            <div
+              class="absolute -bottom-4 -left-4 text-3xl star-twinkle"
+              style="animation-delay: 0.8s"
+            >
+              ⭐
+            </div>
+            <div
+              id="intro-kancil"
+              class="w-36 h-36 sm:w-48 sm:h-48 kancil-idle drop-shadow-xl"
+            ></div>
+          </div>
+
+          <!-- Speech Bubble -->
+          <div
+            id="intro-narration"
+            class="glass-magic rounded-3xl px-5 py-4 mb-3 relative max-w-xl text-white hidden"
+          >
+            <div
+              id="intro-narration-text"
+              class="font-display font-bold text-sm sm:text-base leading-relaxed space-y-2 drop-shadow"
+            >
+              <p>Halo, kanca-kanca! Sugeng rawuh ing Kebon Sastra!</p>
+              <p>
+                Jenengku Kancil. Dina iki aku arep ngajak kowe kabeh dolanan
+                sinambi sinau basa Jawa.
+              </p>
+              <p>Apa kowe wis siyap melu petualangan bareng aku?</p>
+              <p>
+                Wah, apik! Dina iki kita bakal sinau babagan crita lan gurit.
+                Ana papat pos sing kudu kok rampungake. Yen bisa ngrampungake
+                saben tantangan, kowe bakal entuk lintang. Ayo, padha semangat!
+              </p>
+            </div>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <button
+                id="intro-replay-btn"
+                onclick="playIntroAudio()"
+                class="btn-game bg-white text-sky-900 font-display font-bold px-4 py-1.5 rounded-xl shadow-[0_3px_0_#94a3b8]"
+              >
+                🔊 Putar Ulang Audio
+              </button>
+            </div>
+            <p
+              id="intro-audio-status"
+              class="hidden mt-2 text-xs font-bold text-yellow-200"
+            ></p>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2 mb-4">
+            <button
+              onclick="toggleInstructions()"
+              class="btn-game bg-white/90 text-sky-900 font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#94a3b8]"
+            >
+              📖 PETUNJUK
+            </button>
+            <button
+              id="intro-mute-btn"
+              onclick="AudioEngine.toggleMute()"
+              class="btn-game bg-white/90 text-sky-900 font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#94a3b8]"
+            >
+              🔊 SUARA ON
+            </button>
+          </div>
+
+          <div
+            id="instructions-panel"
+            class="hidden glass-magic rounded-3xl px-5 py-4 mb-4 max-w-md text-left text-white"
+          >
+            <h2 class="font-display font-bold text-lg text-yellow-300">
+              Cara Dolanan
+            </h2>
+            <ol
+              class="mt-2 space-y-1 text-sm font-semibold list-decimal list-inside"
+            >
+              <li>Klik Kayon kanggo mbukak cerita.</li>
+              <li>Dengarkan sapaan Kancil, banjur pilih MULAI.</li>
+              <li>Rampungke Pos 1–4 kanggo ngumpulake lintang.</li>
+              <li>Isi refleksi lan deleng galeri karya ing Panggung Hadiah.</li>
+            </ol>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            id="start-game-btn"
+            onclick="startGame()"
+            disabled
+            class="btn-game bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 text-slate-950 font-display font-extrabold text-xl sm:text-2xl px-12 py-4 rounded-2xl shadow-[0_7px_0_#B45309,0_14px_28px_rgba(245,158,11,0.45)] border-2 border-yellow-200 flex items-center gap-2.5"
+          >
+            <span>MULAI</span> <span class="text-2xl">✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN 2: PETA KEBON SASTRA                                  -->
+      <!-- ============================================================ -->
+      <section id="screen-map" class="hidden space-y-5">
+        <div
+          class="glass-magic text-white rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden"
+        >
+          <h2 class="font-story text-3xl sm:text-4xl drop-shadow">
+            Peta Kebon Sastra 🗺️
+          </h2>
+          <p class="font-semibold text-sky-100 text-sm sm:text-base mt-1">
+            Pilih pos petualanganmu! Kumpulke bintang sebanyak mungkin!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Wilayah 1: Alas Crita -->
+          <div
+            class="bg-white/90 rounded-3xl p-4 border-4 border-green-400 shadow-md space-y-3"
+          >
+            <div
+              class="flex items-center gap-2 pb-2 border-b-2 border-green-100"
+            >
+              <span class="text-2xl">🌳</span>
+              <div>
+                <h3 class="font-display font-bold text-lg text-green-900">
+                  Wilayah 1: Alas Crita (Prosa)
+                </h3>
+                <p class="text-xs text-green-700 font-bold">
+                  CP 1 • Dongeng Kancil lan Baya
+                </p>
+              </div>
+            </div>
+
+            <button
+              onclick="openPos('pos1')"
+              class="btn-game w-full text-left bg-gradient-to-r from-green-100 to-emerald-100 hover:from-green-200 hover:to-emerald-200 border-3 border-green-400 rounded-2xl p-4 shadow-[0_4px_0_#22c55e] flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-green-500 text-white text-2xl flex items-center justify-center shadow"
+                >
+                  🍎
+                </div>
+                <div>
+                  <h4
+                    class="font-display font-bold text-green-950 text-base sm:text-lg"
+                  >
+                    Pos 1: Wit Dongeng
+                  </h4>
+                  <p class="text-xs text-green-800 font-semibold">
+                    Dongeng Pop-up & Drag-and-Drop (7 menit)
+                  </p>
+                </div>
+              </div>
+              <span
+                id="badge-pos1"
+                class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-green-300 text-green-700"
+                >Mulai ▶</span
+              >
+            </button>
+
+            <button
+              onclick="openPos('pos2')"
+              class="btn-game w-full text-left bg-gradient-to-r from-sky-100 to-cyan-100 hover:from-sky-200 hover:to-cyan-200 border-3 border-sky-400 rounded-2xl p-4 shadow-[0_4px_0_#0ea5e9] flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-sky-500 text-white text-2xl flex items-center justify-center shadow"
+                >
+                  🎙️
+                </div>
+                <div>
+                  <h4
+                    class="font-display font-bold text-sky-950 text-base sm:text-lg"
+                  >
+                    Pos 2: Kali Cilik
+                  </h4>
+                  <p class="text-xs text-sky-800 font-semibold">
+                    Urutkan Adegan & Celoteh Kancil (7 menit)
+                  </p>
+                </div>
+              </div>
+              <span
+                id="badge-pos2"
+                class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-sky-300 text-sky-700"
+                >Mulai ▶</span
+              >
+            </button>
+          </div>
+
+          <!-- Wilayah 2: Taman Gurit -->
+          <div
+            class="bg-white/90 rounded-3xl p-4 border-4 border-pink-400 shadow-md space-y-3"
+          >
+            <div
+              class="flex items-center gap-2 pb-2 border-b-2 border-pink-100"
+            >
+              <span class="text-2xl">🌸</span>
+              <div>
+                <h3 class="font-display font-bold text-lg text-pink-900">
+                  Wilayah 2: Taman Gurit (Puisi)
+                </h3>
+                <p class="text-xs text-pink-700 font-bold">
+                  CP 2 • Geguritan & Tembang Dolanan
+                </p>
+              </div>
+            </div>
+
+            <button
+              onclick="openPos('pos3')"
+              class="btn-game w-full text-left bg-gradient-to-r from-pink-100 to-rose-100 hover:from-pink-200 hover:to-rose-200 border-3 border-pink-400 rounded-2xl p-4 shadow-[0_4px_0_#ec4899] flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-pink-500 text-white text-2xl flex items-center justify-center shadow"
+                >
+                  🎶
+                </div>
+                <div>
+                  <h4
+                    class="font-display font-bold text-pink-950 text-base sm:text-lg"
+                  >
+                    Pos 3: Kebon Kembang
+                  </h4>
+                  <p class="text-xs text-pink-800 font-semibold">
+                    Geguritan & Cublak-cublak Suweng (7 menit)
+                  </p>
+                </div>
+              </div>
+              <span
+                id="badge-pos3"
+                class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-pink-300 text-pink-700"
+                >Mulai ▶</span
+              >
+            </button>
+
+            <button
+              onclick="openPos('pos4')"
+              class="btn-game w-full text-left bg-gradient-to-r from-amber-100 to-yellow-100 hover:from-amber-200 hover:to-yellow-200 border-3 border-amber-400 rounded-2xl p-4 shadow-[0_4px_0_#f59e0b] flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-amber-500 text-white text-2xl flex items-center justify-center shadow"
+                >
+                  ✍️
+                </div>
+                <div>
+                  <h4
+                    class="font-display font-bold text-amber-950 text-base sm:text-lg"
+                  >
+                    Pos 4: Pondhok Gurit
+                  </h4>
+                  <p class="text-xs text-amber-800 font-semibold">
+                    Gurit Susun 4 Larik (7 menit)
+                  </p>
+                </div>
+              </div>
+              <span
+                id="badge-pos4"
+                class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-amber-300 text-amber-700"
+                >Mulai ▶</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <!-- Panggung Hadiah Banner -->
+        <button
+          onclick="openPos('reward')"
+          class="btn-game w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 border-4 border-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#b45309] flex items-center justify-center gap-3 text-amber-950"
+        >
+          <span class="text-3xl sm:text-4xl">🏆</span>
+          <div class="text-left">
+            <h3
+              class="font-display font-extrabold text-xl sm:text-2xl leading-tight"
+            >
+              Panggung Hadiah & Galeri Karya
+            </h3>
+            <p class="text-xs sm:text-sm font-bold text-amber-900">
+              Lihat lencana bintang, rekaman suara, geguritan, & refleksi (3
+              menit)
+            </p>
+          </div>
+        </button>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- POS 1: WIT GEDHE (DONGENG POP-UP & DRAG-AND-DROP)            -->
+      <!-- ============================================================ -->
+      <section id="screen-pos1" class="hidden space-y-5">
+        <div
+          class="bg-white rounded-3xl border-4 border-green-400 shadow-lg overflow-hidden"
+        >
+          <!-- Header -->
+          <div
+            class="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <h2 class="font-display font-bold text-xl sm:text-2xl">
+                🌳 Pos 1: Wit Dongeng (7 menit)
+              </h2>
+              <p class="text-xs sm:text-sm text-green-100 font-semibold">
+                Klik objek paraga, latar, utawa amanat ing gambar kanggo
+                ngumpulake Bintang Unsur!
+              </p>
+            </div>
+            <div
+              class="bg-white/20 px-3 py-1 rounded-full text-xs sm:text-sm font-bold"
+            >
+              Adegan <span id="scene-num">1</span> / 4
+            </div>
+            <button
+              id="pos1-start-btn"
+              onclick="startPos1()"
+              class="btn-game bg-amber-400 text-amber-950 font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#b45309]"
+            >
+              ▶ MULAI CRITA
+            </button>
+          </div>
+
+          <!-- Animated Story Stage -->
+          <div id="pos1-story-content" class="hidden p-4 sm:p-6 space-y-4">
+            <div
+              class="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-green-950 space-y-1.5"
+            >
+              <p class="font-display font-bold text-base">Apa iku dongeng?</p>
+              <p class="text-sm font-semibold">
+                Sadurunge maca dongeng, ayo padha ngerti apa iku dongeng.
+                Dongeng yaiku crita rekaan sing biasane nyritakake kewan,
+                manungsa, utawa kedadeyan tartamtu. Saka dongeng, awake dhewe
+                bisa njupuk piwulang utawa amanat.
+              </p>
+              <p class="text-xs sm:text-sm font-bold text-green-800">
+                Ing dongeng iki, ana paraga, latar, lan amanat. Paraga yaiku
+                tokoh ing crita, latar yaiku papan utawa wektu kedadeyan, dene
+                amanat yaiku pesen sing bisa dijupuk saka crita. Saiki ayo padha
+                maca dongeng Kancil lan Baya!
+              </p>
+            </div>
+            <div
+              id="story-stage"
+              class="relative rounded-3xl border-4 border-emerald-200 overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-green-300 h-56 sm:h-72 flex items-end justify-between p-4 shadow-inner"
+            >
+              <!-- Scene SVG / Hotspots injected dynamically -->
+            </div>
+
+            <!-- Story Text Card -->
+            <div
+              class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4 space-y-2"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3
+                  id="scene-title"
+                  class="font-display font-bold text-lg sm:text-xl text-amber-900"
+                >
+                  Adegan 1: Kancil Keluwen
+                </h3>
+                <button
+                  onclick="readCurrentScene()"
+                  class="btn-game bg-sky-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl shadow-[0_3px_0_#0369a1] flex items-center gap-1.5"
+                >
+                  <span>🔊</span> Wacakna!
+                </button>
+              </div>
+              <p
+                id="scene-text"
+                class="text-slate-700 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line"
+              ></p>
+            </div>
+
+            <!-- Scene Navigation -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button
+                id="prev-scene-btn"
+                onclick="changeScene(-1)"
+                class="btn-game bg-slate-200 text-slate-800 font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#94a3b8] disabled:opacity-40"
+              >
+                ◀ Sadurunge
+              </button>
+              <div id="scene-dots" class="flex items-center gap-2"></div>
+              <button
+                id="next-scene-btn"
+                onclick="changeScene(1)"
+                class="btn-game bg-emerald-500 text-white font-display font-bold px-5 py-2 rounded-2xl shadow-[0_3px_0_#15803d]"
+              >
+                Sabanjure ▶
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="pos1-close-message"
+            class="hidden m-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-emerald-950"
+          >
+            <p class="font-display font-bold">
+              Apik banget! Kowe wis kasil ngrampungake Pos Wit Dongeng.
+            </p>
+            <p class="text-sm font-semibold mt-1">
+              Sakwise iki, ayo nerusake perjalanan menyang Kali Cilik. Ing kana,
+              kowe bakal nyritakake maneh dongeng Kancil lan Baya!
+            </p>
+          </div>
+        </div>
+
+        <!-- 1C. Kuis Pilihan Ganda Unsur Dongeng -->
+        <div
+          class="bg-white rounded-3xl border-4 border-emerald-400 shadow-lg p-4 sm:p-6 space-y-4"
+        >
+          <div>
+            <h3 class="font-display font-bold text-xl text-emerald-900">
+              🎯 Kenali Unsur Dongeng (Pilihan Ganda)
+            </h3>
+            <p class="text-xs sm:text-sm text-emerald-800 font-semibold mt-1">
+              🦌 "Wah, critane wis rampung! Saiki ayo padha eling-eling apa wae
+              sing ana ing dongeng mau. Ing saben crita, ana unsur penting sing
+              kudu kok ngerteni. Saiki ayo goleki paraga, latar, lan amanate!"
+            </p>
+          </div>
+          <div id="quiz1c-container" class="space-y-4">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- 1D. Kuis Seret-dan-Letakkan (Drag & Drop / Tap to Match) -->
+        <div
+          class="bg-white rounded-3xl border-4 border-amber-400 shadow-lg p-4 sm:p-6 space-y-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-xl text-amber-900">
+                🧩 Kuis Unsur Crita (Seret utawa Ketuk!)
+              </h3>
+              <p class="text-xs sm:text-sm text-amber-700 font-semibold">
+                Pasangake jawaban menyang kotak Paraga, Latar, lan Amanat sing
+                bener.
+              </p>
+            </div>
+          </div>
+
+          <!-- Draggable Answer Chips -->
+          <div
+            id="quiz1-chips"
+            class="flex flex-wrap gap-2 p-3 bg-amber-50 rounded-2xl border-2 border-dashed border-amber-300 min-h-[60px]"
+          >
+            <!-- Injected by JS -->
+          </div>
+
+          <!-- Drop Zones -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              class="quiz1-drop bg-emerald-50 border-3 border-emerald-300 rounded-2xl p-3 text-center space-y-2 transition-all"
+              data-target="tokoh"
+              onclick="handleDropTap('tokoh')"
+            >
+              <div class="font-display font-bold text-emerald-900 text-base">
+                🐾 Paraga (Tokoh)
+              </div>
+              <div
+                class="drop-slot bg-white rounded-xl py-3 px-2 border-2 border-dashed border-emerald-300 text-xs sm:text-sm font-bold text-emerald-600 min-h-[48px] flex items-center justify-center"
+              >
+                Selehna ing kene
+              </div>
+            </div>
+            <div
+              class="quiz1-drop bg-sky-50 border-3 border-sky-300 rounded-2xl p-3 text-center space-y-2 transition-all"
+              data-target="latar"
+              onclick="handleDropTap('latar')"
+            >
+              <div class="font-display font-bold text-sky-900 text-base">
+                🏞️ Latar (Panggonan)
+              </div>
+              <div
+                class="drop-slot bg-white rounded-xl py-3 px-2 border-2 border-dashed border-sky-300 text-xs sm:text-sm font-bold text-sky-600 min-h-[48px] flex items-center justify-center"
+              >
+                Selehna ing kene
+              </div>
+            </div>
+            <div
+              class="quiz1-drop bg-pink-50 border-3 border-pink-300 rounded-2xl p-3 text-center space-y-2 transition-all"
+              data-target="amanat"
+              onclick="handleDropTap('amanat')"
+            >
+              <div class="font-display font-bold text-pink-900 text-base">
+                💡 Amanat (Pesen)
+              </div>
+              <div
+                class="drop-slot bg-white rounded-xl py-3 px-2 border-2 border-dashed border-pink-300 text-xs sm:text-sm font-bold text-pink-600 min-h-[48px] flex items-center justify-center"
+              >
+                Selehna ing kene
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- POS 2: KALI CILIK (URUTKAN ADEGAN & CELOTEH KANCIL)          -->
+      <!-- ============================================================ -->
+      <section id="screen-pos2" class="hidden space-y-5">
+        <!-- Part A: Order 4 Scene Cards -->
+        <div
+          class="bg-white rounded-3xl border-4 border-sky-400 shadow-lg p-4 sm:p-6 space-y-4"
+        >
+          <div
+            class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-sky-950"
+          >
+            <p class="font-display font-bold">
+              Halo, kanca-kanca! Saiki awake dhewe wis tekan Kali Cilik.
+            </p>
+            <p class="text-sm font-semibold mt-1">
+              Apa kowe isih kelingan crita Kancil lan Baya? Saiki tantangane
+              yaiku nyusun gambar supaya dadi crita sing runtut. Sawise iku,
+              kowe kudu nyritakake maneh nganggo basamu dhewe.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2
+                class="font-display font-bold text-xl sm:text-2xl text-sky-900"
+              >
+                🌊 Pos 2: Kali Cilik — Urutke Adegan!
+              </h2>
+              <p class="text-xs sm:text-sm text-sky-700 font-semibold">
+                Seret utawa ketuk 4 kartu adegan sesuai urutane (1 tekan 4).
+              </p>
+            </div>
+            <button
+              onclick="resetOrderCards()"
+              class="btn-game bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl shadow-[0_3px_0_#94a3b8]"
+            >
+              🔄 Baleni
+            </button>
+            <button
+              id="order-start-btn"
+              onclick="startOrderActivity()"
+              class="btn-game bg-sky-500 text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-[0_3px_0_#0369a1]"
+            >
+              🧩 SUSUN CRITA
+            </button>
+          </div>
+
+          <div id="order-card-area" class="hidden space-y-4">
+            <div
+              id="order-cards-grid"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+            >
+              <!-- Injected by JS -->
+            </div>
+            <div
+              id="order-result-bar"
+              class="text-center font-display font-bold text-sm sm:text-base text-sky-800"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Part B: Celoteh Kancil (Record Voice + Checklist) -->
+        <div
+          class="bg-white rounded-3xl border-4 border-cyan-400 shadow-lg p-4 sm:p-6 space-y-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-xl text-cyan-900">
+                🎙️ Celoteh Kancil (Rekam Critamu!)
+              </h3>
+              <p class="text-xs sm:text-sm text-cyan-800 font-semibold">
+                🦌 "Ceritakna maneh dongeng Kancil lan Baya nganggo basamu
+                dhewe. Gunakna swara sing cetha, critakna kanthi urut, lan
+                gunakna basa sing sopan."
+              </p>
+            </div>
+            <button
+              onclick="kancilExampleStory()"
+              class="btn-game bg-amber-400 text-amber-950 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-[0_3px_0_#d97706] flex items-center gap-1.5"
+            >
+              <span>🦌</span> Rungokna Conto Kancil
+            </button>
+          </div>
+
+          <!-- Recorder UI -->
+          <div
+            class="bg-cyan-50 border-3 border-cyan-200 rounded-2xl p-4 flex flex-col items-center gap-3"
+          >
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button
+                id="rec-start-btn"
+                onclick="startRecording()"
+                class="btn-game bg-rose-500 text-white font-display font-bold px-5 py-3 rounded-full shadow-[0_4px_0_#be123c] flex items-center gap-2"
+              >
+                <span class="w-3 h-3 rounded-full bg-white inline-block"></span>
+                Mulai Rekam
+              </button>
+              <button
+                id="rec-stop-btn"
+                onclick="stopRecording()"
+                class="hidden btn-game bg-slate-700 text-white font-display font-bold px-5 py-3 rounded-full shadow-[0_4px_0_#334155] flex items-center gap-2"
+              >
+                <span>⏹️</span> Stop Rekam
+              </button>
+              <button
+                id="rec-finish-btn"
+                onclick="finishPos2()"
+                class="hidden btn-game bg-emerald-500 text-white font-display font-bold px-5 py-3 rounded-full shadow-[0_4px_0_#047857]"
+              >
+                ✅ SELESAI
+              </button>
+            </div>
+            <p
+              id="rec-status"
+              class="text-xs sm:text-sm font-bold text-cyan-800"
+            >
+              Siap merekam crita Kancil lan Baya...
+            </p>
+            <audio
+              id="rec-playback"
+              controls
+              class="hidden w-full max-w-md"
+            ></audio>
+          </div>
+
+          <!-- Pictured Self-Assessment Checklist -->
+          <div class="space-y-2">
+            <h4 class="font-display font-bold text-base text-slate-800">
+              ✅ Daftar Penilaian Diri (Centang yen wis ditindakake!):
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label
+                class="flex items-center gap-3 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 cursor-pointer hover:bg-emerald-100 transition"
+              >
+                <input
+                  type="checkbox"
+                  class="self-check w-5 h-5 accent-emerald-500"
+                  onchange="updateChecklist()"
+                />
+                <span class="text-2xl">🗣️</span>
+                <span class="font-bold text-xs sm:text-sm text-emerald-900"
+                  >Swaraku cetha nalika nyritakake.</span
+                >
+              </label>
+              <label
+                class="flex items-center gap-3 bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 cursor-pointer hover:bg-sky-100 transition"
+              >
+                <input
+                  type="checkbox"
+                  class="self-check w-5 h-5 accent-sky-500"
+                  onchange="updateChecklist()"
+                />
+                <span class="text-2xl">🔢</span>
+                <span class="font-bold text-xs sm:text-sm text-sky-900"
+                  >Critaku runtut saka wiwitan nganti pungkasan.</span
+                >
+              </label>
+              <label
+                class="flex items-center gap-3 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 cursor-pointer hover:bg-amber-100 transition"
+              >
+                <input
+                  type="checkbox"
+                  class="self-check w-5 h-5 accent-amber-500"
+                  onchange="updateChecklist()"
+                />
+                <span class="text-2xl">🙏</span>
+                <span class="font-bold text-xs sm:text-sm text-amber-900"
+                  >Aku nggunakake basa sing sopan.</span
+                >
+              </label>
+            </div>
+          </div>
+
+          <!-- Rubrik Pos 2 -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+            <h4 class="font-display font-bold text-sky-900">
+              📋 Rubrik Keterampilan Berbicara
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-xs">
+              <div class="bg-white rounded-xl p-3 border border-sky-200">
+                <p class="font-bold text-sky-900">3 • Baik</p>
+                <p>Suara jelas, cerita runtut, basa sopan.</p>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-sky-200">
+                <p class="font-bold text-sky-900">2 • Cukup</p>
+                <p>
+                  Suara cukup jelas, ana bagian kurang runtut, sesekali basa
+                  kurang pas.
+                </p>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-sky-200">
+                <p class="font-bold text-sky-900">1 • Perlu bimbingan</p>
+                <p>
+                  Belum jelas, belum runtut, utawa perlu dibantu nganggo basa
+                  sopan.
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Penutup Pos 2 -->
+          <div
+            id="pos2-close-message"
+            class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-3"
+          >
+            <div>
+              <p class="font-display font-bold">
+                Selamat! Kowe wis ngrampungake Alas Crita lan entuk lintang.
+              </p>
+              <p class="text-sm font-semibold mt-1">
+                Saiki ayo pindhah menyang wilayah sabanjure, yaiku Taman Gurit!
+              </p>
+            </div>
+            <button
+              onclick="openTamanGuritTransition()"
+              class="btn-game shrink-0 bg-pink-500 text-white font-display font-bold px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#be185d]"
+            >
+              Menyang Taman Gurit 🌸▶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TRANSISI: MENUJU TAMAN GURIT (MATERI PUISI)                  -->
+      <!-- ============================================================ -->
+      <section id="screen-taman-transition" class="hidden space-y-5">
+        <div
+          class="relative rounded-[2.5rem] border-4 border-white shadow-2xl overflow-hidden bg-gradient-to-b from-sky-300 via-emerald-200 to-green-400 p-6 sm:p-10 text-center space-y-5 min-h-[58vh] flex flex-col items-center justify-center"
+        >
+          <div class="absolute top-6 left-8 text-4xl cloud-drift">☁️</div>
+          <div class="absolute top-10 right-12 text-3xl star-twinkle">🦋</div>
+          <div
+            class="absolute top-20 right-24 text-2xl star-twinkle"
+            style="animation-delay: 0.8s"
+          >
+            🐦
+          </div>
+          <div class="absolute bottom-4 left-6 text-5xl">🌳</div>
+          <div class="absolute bottom-4 right-6 text-5xl">🌸🌺</div>
+          <div class="absolute bottom-3 left-1/4 text-3xl">🌼</div>
+          <div class="absolute bottom-3 right-1/4 text-3xl">🌷</div>
+
+          <span
+            class="relative z-10 inline-block bg-white/80 text-pink-700 font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow"
+          >
+            Wilayah Kedua • Materi Puisi
+          </span>
+          <h2
+            class="relative z-10 font-story text-4xl sm:text-5xl text-emerald-950 drop-shadow-sm"
+          >
+            Taman Gurit 🌸
+          </h2>
+          <div
+            id="transition-kancil"
+            class="relative z-10 w-32 h-32 sm:w-40 sm:h-40 kancil-walk-in"
+          ></div>
+          <div
+            class="relative z-10 bg-white/90 border-3 border-pink-300 rounded-3xl p-5 max-w-xl shadow-md"
+          >
+            <p
+              id="taman-transition-text"
+              class="font-display font-bold text-emerald-950 text-sm sm:text-base leading-relaxed"
+            >
+              "Wah, saiki awake dhewe wis tekan Taman Gurit. Panggonane endah
+              banget, ya! Ing kene awake dhewe ora mung sinau crita, nanging uga
+              sinau geguritan lan tembang dolanan. Ayo, padha nerusake
+              petualangan menyang Pos Kebon Kembang!"
+            </p>
+          </div>
+          <div class="relative z-10 flex flex-wrap justify-center gap-3">
+            <button
+              onclick="
+                AudioEngine.speak(
+                  document
+                    .getElementById('taman-transition-text')
+                    .textContent.trim(),
+                  'taman-transition',
+                )
+              "
+              class="btn-game bg-white text-pink-800 font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#f9a8d4] border-2 border-pink-200"
+            >
+              🔊 Wacakna
+            </button>
+            <button
+              onclick="openPos('pos3')"
+              class="btn-game bg-gradient-to-r from-pink-500 to-rose-500 text-white font-display font-extrabold px-7 py-3 rounded-2xl shadow-[0_5px_0_#be185d]"
+            >
+              Menyang Pos 3: Kebon Kembang ▶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- POS 3: KEBON KEMBANG (GEGURITAN & CUBLAK-CUBLAK SUWENG)      -->
+      <!-- ============================================================ -->
+      <section id="screen-pos3" class="hidden space-y-5">
+        <div
+          class="bg-white rounded-3xl border-4 border-pink-400 shadow-lg overflow-hidden"
+        >
+          <div
+            class="bg-gradient-to-r from-pink-500 to-rose-400 text-white px-5 py-3"
+          >
+            <h2 class="font-display font-bold text-xl sm:text-2xl">
+              🌸 Pos 3: Kebon Kembang
+            </h2>
+            <p class="text-xs sm:text-sm text-pink-100 font-semibold">
+              Simak Geguritan lan Tembang Dolanan, deleng sorotan larik, bait, &
+              tembung endah!
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- A. Pengenalan Materi Geguritan -->
+            <div
+              class="md:col-span-2 bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 text-pink-950 space-y-2"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-display font-bold text-lg text-pink-900">
+                  Apa iku geguritan?
+                </p>
+                <button
+                  onclick="playPos3Intro()"
+                  class="btn-game bg-pink-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-[0_3px_0_#be185d] flex items-center gap-1"
+                >
+                  <span>🔊</span> Wacakna
+                </button>
+              </div>
+              <p
+                id="pos3-intro-text"
+                class="text-sm font-semibold text-slate-800 leading-relaxed"
+              >
+                Kanca-kanca, apa kowe ngerti apa iku geguritan? Geguritan yaiku
+                karya sastra Jawa sing awujud puisi. Geguritan digunakake kanggo
+                ngandharake rasa, pikiran, lan pengalaman liwat tembung-tembung
+                sing endah. Ing geguritan ana larik, bait, lan pilihan tembung.
+                Saiki ayo padha sinau siji-siji!
+              </p>
+              <ul
+                class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs font-bold text-pink-900"
+              >
+                <li class="bg-white rounded-xl p-2.5 border border-pink-200">
+                  <span class="text-pink-600">• Larik:</span> baris dalam
+                  geguritan.
+                </li>
+                <li class="bg-white rounded-xl p-2.5 border border-pink-200">
+                  <span class="text-emerald-600">• Bait:</span> kumpulan
+                  beberapa larik.
+                </li>
+                <li class="bg-white rounded-xl p-2.5 border border-pink-200">
+                  <span class="text-amber-600">• Pilihan kata:</span>
+                  tembung-tembung sing digunakake supaya geguritan luwih endah
+                  lan nduweni makna.
+                </li>
+              </ul>
+            </div>
+
+            <!-- B. Geguritan Karaoke Player -->
+            <div
+              class="bg-pink-50 border-3 border-pink-200 rounded-2xl p-4 space-y-3"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-lg text-pink-900">
+                  📜 Geguritan: "ALAMKU"
+                </h3>
+                <button
+                  onclick="playGeguritanKaraoke()"
+                  class="btn-game bg-pink-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl shadow-[0_3px_0_#be185d]"
+                >
+                  ▶ Putar
+                </button>
+              </div>
+              <p
+                class="bg-white/80 rounded-xl p-2.5 border border-pink-200 text-xs font-bold text-pink-900"
+              >
+                🦌 "Saiki rungokna geguritan iki kanthi teliti. Gatekna saben
+                larik lan tembung-tembunge."
+              </p>
+              <div
+                id="geguritan-lines"
+                class="space-y-2 text-sm sm:text-base font-bold text-slate-700"
+              >
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  1. Alamku katon endah
+                  <span
+                    class="text-[11px] bg-white px-2 py-0.5 rounded-full text-pink-600 ml-1"
+                    >Larik 1</span
+                  >
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  2. Kembang mekar
+                  <span class="underline decoration-pink-500 decoration-2"
+                    >warna-warni</span
+                  >
+                  <span
+                    class="text-[11px] bg-white px-2 py-0.5 rounded-full text-amber-600 ml-1"
+                    >Pilihan Tembung</span
+                  >
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  3. Manuk-manuk padha muni
+                  <span
+                    class="text-[11px] bg-white px-2 py-0.5 rounded-full text-pink-600 ml-1"
+                    >Larik 3</span
+                  >
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  4. Atiku seneng saben dina
+                  <span
+                    class="text-[11px] bg-white px-2 py-0.5 rounded-full text-emerald-600 ml-1"
+                    >1 Bait</span
+                  >
+                </div>
+              </div>
+              <div
+                id="geguritan-after-msg"
+                class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 text-xs font-bold text-emerald-950"
+              >
+                🦌 "Coba delengen, geguritan mau dumadi saka pira larik? Apik!
+                Ana papat larik. Saben larik nduweni tembung-tembung sing bisa
+                nggambarake kaendahan alam."
+              </div>
+            </div>
+
+            <!-- C. Tembang Dolanan Karaoke Player -->
+            <div
+              class="bg-amber-50 border-3 border-amber-200 rounded-2xl p-4 space-y-3"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-lg text-amber-900">
+                  🎵 Cublak-cublak Suweng
+                </h3>
+                <button
+                  onclick="playCublakKaraoke()"
+                  class="btn-game bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl shadow-[0_3px_0_#b45309]"
+                >
+                  ▶ Nyanyi!
+                </button>
+              </div>
+              <p
+                class="bg-white/80 rounded-xl p-2.5 border border-amber-200 text-xs font-bold text-amber-950"
+              >
+                🦌 "Saliyane geguritan, ana uga tembang dolanan. Tembang dolanan
+                yaiku tembang tradisional Jawa sing biasane ditembangake nalika
+                bocah-bocah dolanan. Salah sijine yaiku Cublak-cublak Suweng.
+                Ayo, rungokna tembang iki!"
+              </p>
+              <!-- Ilustrasi Anak-Anak Bermain Bersama -->
+              <div
+                class="rounded-2xl bg-gradient-to-b from-sky-200 via-emerald-100 to-green-300 border-2 border-amber-200 p-3 text-center relative overflow-hidden"
+              >
+                <div
+                  class="flex items-end justify-center gap-2 sm:gap-3 text-3xl sm:text-4xl"
+                >
+                  <span
+                    class="cloud-drift text-2xl absolute top-1 left-3 opacity-80"
+                    >☁️</span
+                  >
+                  <span class="star-twinkle text-lg absolute top-2 right-4"
+                    >🎶</span
+                  >
+                  <span title="Anak bermain">🧒</span>
+                  <span title="Anak bermain">👧</span>
+                  <span class="text-2xl">⭕</span>
+                  <span title="Anak bermain">👦</span>
+                  <span title="Anak bermain">👧</span>
+                </div>
+                <p class="text-[11px] font-bold text-emerald-950 mt-1">
+                  Ilustrasi bocah-bocah dolanan bebarengan ing taman
+                </p>
+              </div>
+              <div
+                id="cublak-lines"
+                class="space-y-2 text-sm sm:text-base font-bold text-slate-700"
+              >
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  Cublak-cublak suweng
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  Suwenge ting gelenter
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  Mambu ketundhung gudel
+                </div>
+                <div
+                  class="p-2.5 rounded-xl border-2 border-transparent transition-all"
+                >
+                  Pak empo lera-lere, sapa ngguyu ndhelikake
+                </div>
+              </div>
+              <p
+                id="cublak-sync-status"
+                class="hidden text-[11px] font-bold text-amber-800 text-center"
+              ></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kuis Tebak Ciri Geguritan -->
+        <div
+          class="bg-white rounded-3xl border-4 border-rose-300 shadow-lg p-4 sm:p-6 space-y-4"
+        >
+          <h3 class="font-display font-bold text-xl text-rose-900">
+            🎯 Kuis Tebak Ciri Geguritan
+          </h3>
+          <div id="quiz3-container" class="space-y-4">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div
+          id="pos3-close-message"
+          class="hidden bg-pink-50 border-2 border-pink-300 rounded-2xl p-4 text-pink-950"
+        >
+          <p class="font-display font-bold">
+            Saiki kowe wis ngerti apa iku geguritan lan tembang dolanan.
+          </p>
+          <p class="text-sm font-semibold mt-1">
+            Ayo, terusake menyang Pos Pondhok Gurit. Ing kana kowe bakal nggawe
+            geguritan dhewe!
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- POS 4: PONDHOK GURIT (GURIT SUSUN 4 LARIK)                   -->
+      <!-- ============================================================ -->
+      <section id="screen-pos4" class="hidden space-y-5">
+        <div
+          id="pondhok-card"
+          class="rounded-3xl border-4 border-amber-400 shadow-lg overflow-hidden bg-gradient-to-b from-amber-50 to-orange-50 transition-all"
+        >
+          <div
+            class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-3"
+          >
+            <h2 class="font-display font-bold text-xl sm:text-2xl">
+              🏡 Pos 4: Pondhok Gurit — Gurit Susun
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-100 font-semibold">
+              Pilih tema, banjur susun tembung dadi 4 larik geguritan endah!
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-6 space-y-5">
+            <div
+              class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-amber-950"
+            >
+              <p class="font-display font-bold">
+                Halo, kanca-kanca! Saiki iki pos pungkasan ing petualangan kita.
+              </p>
+              <p class="text-sm font-semibold mt-1">
+                Sawise sinau geguritan, saiki wayahe kowe nggawe geguritan
+                dhewe. Aja kuwatir, aku bakal mbantu. Kowe mung kudu milih tema
+                lan nyusun tembung-tembung sing wis disedhiyakake.
+              </p>
+            </div>
+            <!-- B. Theme Selector (Kartu Gambar Tema) -->
+            <div class="space-y-2.5 text-center">
+              <p class="text-sm font-bold text-amber-950">
+                🦌 "Pilih salah siji gambar sing paling kok senengi! Yen wis
+                milih, ayo padha nyusun tembung dadi geguritan sing apik."
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onclick="selectGuritTheme('udan')"
+                  id="theme-udan"
+                  class="btn-game bg-amber-500 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#b45309] flex flex-col items-center gap-1 border-2 border-white min-w-[110px]"
+                >
+                  <span class="text-3xl">🌧️</span>
+                  <span class="text-sm">Udan (Hujan)</span>
+                </button>
+                <button
+                  onclick="selectGuritTheme('sawah')"
+                  id="theme-sawah"
+                  class="btn-game bg-white text-green-900 font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#cbd5e1] flex flex-col items-center gap-1 border-2 border-green-200 min-w-[110px]"
+                >
+                  <span class="text-3xl">🌾</span>
+                  <span class="text-sm">Sawah</span>
+                </button>
+                <button
+                  onclick="selectGuritTheme('ibu')"
+                  id="theme-ibu"
+                  class="btn-game bg-white text-pink-900 font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#cbd5e1] flex flex-col items-center gap-1 border-2 border-pink-200 min-w-[110px]"
+                >
+                  <span class="text-3xl">👩</span>
+                  <span class="text-sm">Ibu</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Theme Illustration Banner -->
+            <div
+              id="pondhok-scene"
+              class="rounded-3xl p-5 border-4 border-white shadow-inner text-center transition-all duration-500 bg-gradient-to-b from-sky-300 to-slate-200"
+            >
+              <div
+                id="pondhok-emoji"
+                class="text-5xl mb-1 transition-all duration-300"
+              >
+                🌧️🏡
+              </div>
+              <p
+                id="pondhok-theme-label"
+                class="font-display font-bold text-lg text-sky-950"
+              >
+                Tema: Alam / Hujan
+              </p>
+            </div>
+
+            <!-- C. Word Bank (Mode Susun Tembung & Mode Pilihan Larik) -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs sm:text-sm font-bold text-amber-950">
+                  🦌 "Wah, tembung-tembunge wis apik! Saiki coba susun dadi
+                  papat larik, ya. Elinga, geguritan kudu nduweni makna."
+                </p>
+                <div
+                  class="bg-white rounded-2xl p-1 flex items-center gap-1 border border-amber-300 shadow-sm shrink-0"
+                >
+                  <button
+                    id="gurit-mode-word"
+                    onclick="setGuritMode('word')"
+                    class="px-3 py-1 rounded-xl font-display font-bold text-xs transition-all bg-amber-500 text-white"
+                  >
+                    🧩 Susun Tembung
+                  </button>
+                  <button
+                    id="gurit-mode-line"
+                    onclick="setGuritMode('line')"
+                    class="px-3 py-1 rounded-xl font-display font-bold text-xs transition-all text-amber-800"
+                  >
+                    ✨ Pilihan Larik
+                  </button>
+                </div>
+              </div>
+              <p id="gurit-line-label" class="text-xs font-bold text-sky-700">
+                Larik 1 — seret utawa klik tembung kanggo nyusun larik:
+              </p>
+              <div
+                id="gurit-wordbank"
+                class="flex flex-wrap gap-2 p-3 bg-white/85 rounded-2xl border-2 border-dashed border-amber-300 min-h-[56px]"
+              >
+                <!-- Injected by JS -->
+              </div>
+              <div
+                id="gurit-word-tools"
+                class="flex flex-wrap items-center gap-2"
+              >
+                <button
+                  onclick="removeLastGuritWord()"
+                  class="btn-game bg-rose-100 text-rose-800 font-display font-bold text-xs px-3 py-1.5 rounded-xl border border-rose-300"
+                >
+                  ⌫ Hapus Tembung Pungkasan
+                </button>
+                <button
+                  onclick="clearCurrentGuritLine()"
+                  class="btn-game bg-slate-100 text-slate-700 font-display font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-300"
+                >
+                  🗑️ Kosongake Larik Iki
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-4">
+              <p class="font-display font-bold text-amber-900">
+                Contoh Geguritan Tema Udan
+              </p>
+              <div class="mt-2 text-sm font-semibold text-slate-800 space-y-1">
+                <p>Udan tiba saka langit</p>
+                <p>Tetes banyu nyirami bumi</p>
+                <p>Kembang katon seger lan ijo</p>
+                <p>Atiku seneng ndeleng alam</p>
+              </div>
+            </div>
+
+            <!-- 4 Larik Slots -->
+            <div
+              class="bg-white rounded-3xl p-4 border-3 border-amber-300 space-y-2.5 shadow-sm"
+            >
+              <h3 class="font-display font-bold text-center text-amber-800">
+                📜 Geguritanku (4 Larik)
+              </h3>
+              <div id="gurit-slots" class="space-y-2">
+                <!-- 4 line slots injected by JS -->
+              </div>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button
+                  onclick="clearGuritSlots()"
+                  class="btn-game bg-slate-200 text-slate-700 font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#94a3b8]"
+                >
+                  🔄 Reset
+                </button>
+                <button
+                  onclick="nextGuritLine()"
+                  class="btn-game bg-sky-500 text-white font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#0369a1]"
+                >
+                  Larik Sabanjure ▶
+                </button>
+                <button
+                  onclick="readAndSaveGurit()"
+                  class="btn-game bg-gradient-to-r from-emerald-500 to-green-500 text-white font-display font-bold px-6 py-2.5 rounded-2xl shadow-[0_4px_0_#15803d] flex items-center gap-2"
+                >
+                  <span>🦌</span> Wacakna Kancil!
+                </button>
+              </div>
+            </div>
+
+            <!-- D. Hasil Karya Utuh -->
+            <div
+              id="gurit-result-box"
+              class="hidden batik-border rounded-3xl p-4 border-3 border-amber-400 shadow-md text-center"
+            >
+              <div class="bg-white/95 rounded-2xl p-5 space-y-2">
+                <p
+                  class="font-display font-bold text-emerald-700 text-sm sm:text-base"
+                >
+                  🎉 "Yeay! Geguritanmu wis rampung! Saiki ayo diwaca kanthi
+                  swara sing cetha lan percaya diri."
+                </p>
+                <p
+                  id="gurit-result-theme"
+                  class="text-xs font-bold uppercase text-pink-700 pt-1"
+                ></p>
+                <div
+                  id="gurit-result-lines"
+                  class="font-display font-bold text-slate-900 text-base sm:text-lg space-y-1"
+                ></div>
+                <p class="text-[11px] font-semibold text-slate-500 pt-2">
+                  Catatan guru: Yen digunakake ing kelas, siswa bisa maca asil
+                  karyane ing ngarep kanca-kanca.
+                </p>
+              </div>
+            </div>
+
+            <div
+              id="pos4-close-message"
+              class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-emerald-950"
+            >
+              <p class="font-display font-bold">
+                Apik banget! Kowe wis kasil nggawe geguritan dhewe.
+              </p>
+              <p class="text-sm font-semibold mt-1">
+                Saiki kabeh pos wis rampung. Ayo bali menyang panggonan wiwitan
+                kanggo ndeleng asil petualanganmu!
+              </p>
+            </div>
+
+            <!-- Rubrik Pos 4 -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+              <h4 class="font-display font-bold text-amber-900">
+                📋 Rubrik Keterampilan Menulis
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-xs">
+                <div class="bg-white rounded-xl p-3 border border-amber-200">
+                  <p class="font-bold text-amber-900">3 • Baik</p>
+                  <p>
+                    4 larik lengkap, tembung sesuai tema lan menarik, makna
+                    jelas.
+                  </p>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-amber-200">
+                  <p class="font-bold text-amber-900">2 • Cukup</p>
+                  <p>3 larik, tembung cukup sesuai tema, makna cukup jelas.</p>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-amber-200">
+                  <p class="font-bold text-amber-900">1 • Perlu bimbingan</p>
+                  <p>
+                    Kurang saka 3 larik, tembung durung sesuai, utawa makna
+                    durung jelas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PENUTUP: PANGGUNG HADIAH & GALERI KARYA                     -->
+      <!-- ============================================================ -->
+      <section id="screen-reward" class="hidden space-y-5">
+        <div
+          class="bg-gradient-to-b from-amber-300 via-yellow-200 to-amber-100 rounded-[2.5rem] border-4 border-white shadow-2xl p-6 text-center space-y-3"
+        >
+          <div class="text-6xl animate-bounce">🏆</div>
+          <h2
+            class="font-display font-extrabold text-3xl sm:text-4xl text-amber-950"
+          >
+            Panggung Hadiah!
+          </h2>
+          <p
+            class="font-bold text-amber-900 text-sm sm:text-base max-w-xl mx-auto"
+          >
+            "Wah, hebat banget! Kowe wis kasil ngrampungake papat pos ing Kebon
+            Sastra. Ayo dideleng, iki asil petualanganmu!"
+          </p>
+          <p class="font-bold text-amber-900 text-base sm:text-lg">
+            Total bintang:
+            <span
+              id="reward-stars"
+              class="bg-white px-3 py-0.5 rounded-full border-2 border-amber-400 text-amber-600 font-extrabold"
+              >0</span
+            >
+            Bintang Unsur!
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl mx-auto">
+            <div class="bg-white/90 rounded-2xl p-2 border-2 border-green-300">
+              <p class="text-xs font-bold text-green-800">Pos 1</p>
+              <p id="reward-pos1" class="font-display font-bold text-green-900">
+                0 ⭐
+              </p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-2 border-2 border-sky-300">
+              <p class="text-xs font-bold text-sky-800">Pos 2</p>
+              <p id="reward-pos2" class="font-display font-bold text-sky-900">
+                0 ⭐
+              </p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-2 border-2 border-pink-300">
+              <p class="text-xs font-bold text-pink-800">Pos 3</p>
+              <p id="reward-pos3" class="font-display font-bold text-pink-900">
+                0 ⭐
+              </p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-2 border-2 border-amber-300">
+              <p class="text-xs font-bold text-amber-800">Pos 4</p>
+              <p id="reward-pos4" class="font-display font-bold text-amber-900">
+                0 ⭐
+              </p>
+            </div>
+          </div>
+          <div
+            id="reward-badge"
+            class="inline-block bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-display font-bold px-5 py-2 rounded-full shadow-md text-sm sm:text-base"
+          >
+            🏅 Lencana: Sahabat Kancil Hebat
+          </div>
+        </div>
+
+        <!-- Galeri Karya Siswa -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Audio Gallery -->
+          <div
+            class="bg-white rounded-3xl border-4 border-sky-300 p-5 shadow-md space-y-3"
+          >
+            <h3 class="font-display font-bold text-xl text-sky-900">
+              🎙️ Galeri Rekaman Celoteh Kancil
+            </h3>
+            <div
+              id="gallery-audio-wrap"
+              class="bg-sky-50 rounded-2xl p-4 text-center border-2 border-dashed border-sky-200"
+            >
+              <p class="text-sm font-bold text-sky-700">
+                Durung ana rekaman. Ayo rekam ing Pos 2!
+              </p>
+            </div>
+          </div>
+
+          <!-- Geguritan Gallery -->
+          <div
+            class="bg-white rounded-3xl border-4 border-pink-300 p-5 shadow-md space-y-3"
+          >
+            <h3 class="font-display font-bold text-xl text-pink-900">
+              📜 Galeri Geguritan 4 Larik
+            </h3>
+            <div
+              id="gallery-gurit-wrap"
+              class="batik-border rounded-2xl p-4 border-2 border-amber-300 text-center"
+            >
+              <p
+                class="bg-white/90 rounded-xl p-3 text-sm font-bold text-amber-900"
+              >
+                Durung ana geguritan. Ayo nyusun ing Pos 4!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Penguatan Materi -->
+        <div
+          class="bg-gradient-to-r from-sky-100 to-indigo-100 border-4 border-indigo-300 rounded-3xl p-5 shadow-md"
+        >
+          <div class="flex items-start gap-3">
+            <div class="text-4xl">🦌</div>
+            <div class="flex-1">
+              <h3 class="font-display font-bold text-xl text-indigo-900">
+                Penguatan Materi
+              </h3>
+              <p
+                id="reinforcement-text"
+                class="text-sm sm:text-base font-semibold text-indigo-950 mt-2"
+              >
+                Ing Alas Crita, awake dhewe sinau dongeng Kancil lan Baya, unsur
+                paraga, latar, lan amanat. Awake dhewe uga sinau nyritakake
+                maneh kanthi runtut lan swara sing cetha. Ing Taman Gurit, awake
+                dhewe sinau geguritan, larik, bait, pilihan tembung, lan tembang
+                dolanan Cublak-cublak Suweng. Pungkasan, kowe wis bisa nggawe
+                geguritan sederhana kanthi papat larik.
+              </p>
+              <button
+                onclick="playReinforcement()"
+                class="btn-game mt-3 bg-indigo-500 text-white font-display font-bold px-4 py-2 rounded-2xl shadow-[0_3px_0_#3730a3]"
+              >
+                🔊 Rungokna Penguatan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refleksi Bergambar -->
+        <div
+          class="bg-white rounded-3xl border-4 border-emerald-300 p-5 shadow-md space-y-4"
+        >
+          <h3
+            class="font-display font-bold text-xl text-emerald-900 text-center"
+          >
+            💭 Refleksi: Kepiye perasaanmu sawise sinau dina iki?
+          </h3>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button
+              onclick="pickEmoji(this, 'Seneng')"
+              class="emoji-btn btn-game bg-emerald-50 border-3 border-emerald-200 rounded-2xl p-3 text-center w-28"
+            >
+              <div class="text-3xl">😊</div>
+              <div class="text-xs font-bold mt-1">Seneng</div>
+            </button>
+            <button
+              onclick="pickEmoji(this, 'Biasa wae')"
+              class="emoji-btn btn-game bg-sky-50 border-3 border-sky-200 rounded-2xl p-3 text-center w-28"
+            >
+              <div class="text-3xl">😐</div>
+              <div class="text-xs font-bold mt-1">Biasa wae</div>
+            </button>
+            <button
+              onclick="pickEmoji(this, 'Isih bingung')"
+              class="emoji-btn btn-game bg-amber-50 border-3 border-amber-200 rounded-2xl p-3 text-center w-28"
+            >
+              <div class="text-3xl">🤔</div>
+              <div class="text-xs font-bold mt-1">Isih bingung</div>
+            </button>
+          </div>
+
+          <div class="max-w-lg mx-auto space-y-3">
+            <div>
+              <label
+                class="block font-display font-bold text-sm sm:text-base text-emerald-900"
+                >1. Bagian endi sing paling nyenengake?</label
+              >
+              <textarea
+                id="reflection-input"
+                rows="2"
+                placeholder="Tulisen jawabanmu ing kene..."
+                class="w-full rounded-2xl border-2 border-emerald-300 p-3 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-emerald-200"
+              ></textarea>
+            </div>
+            <div>
+              <label
+                class="block font-display font-bold text-sm sm:text-base text-emerald-900"
+                >2. Apa kowe wis luwih ngerti babagan dongeng lan
+                geguritan?</label
+              >
+              <input
+                id="reflection-understand"
+                type="text"
+                placeholder="Conto: Ya, wis luwih ngerti!"
+                class="w-full rounded-2xl border-2 border-emerald-300 p-3 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-emerald-200"
+              />
+            </div>
+            <div class="text-center pt-1">
+              <button
+                onclick="submitReflection()"
+                class="btn-game bg-emerald-500 text-white font-display font-bold px-6 py-2.5 rounded-full shadow-[0_4px_0_#047857]"
+              >
+                ✅ Kirim Refleksi
+              </button>
+              <p
+                id="reflection-status"
+                class="text-xs font-bold text-emerald-700 mt-2 hidden"
+              >
+                Matur nuwun! Refleksimu wis kasimpen.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Closing Message from Kancil -->
+        <div
+          class="bg-emerald-600 text-white rounded-3xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              id="reward-kancil"
+              class="w-20 h-20 shrink-0 kancil-happy"
+            ></div>
+            <div>
+              <p class="font-story text-2xl text-yellow-300">TERIMA KASIH!</p>
+              <p
+                id="final-closing-text"
+                class="font-display font-bold text-lg sm:text-xl"
+              >
+                "Wah, matur nuwun wis dolanan lan sinau bareng aku dina iki! Aja
+                lali, sinau basa Jawa iku nyenengake. Ayo padha nguri-uri basa
+                lan sastra Jawa. Nganti ketemu maneh ing petualangan sabanjure!
+                Matur nuwun, tansah sinau basa Jawa, ya!"
+              </p>
+              <p class="text-xs sm:text-sm text-emerald-100 font-semibold">
+                Kelompok 4 • Media Sastra Jawa Prosa & Puisi
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 shrink-0">
+            <button
+              onclick="playFinalClosing()"
+              class="btn-game bg-sky-400 text-sky-950 font-display font-extrabold px-5 py-3 rounded-full shadow-[0_4px_0_#0369a1]"
+            >
+              🔊 Wacakna
+            </button>
+            <button
+              onclick="resetFullGame()"
+              class="btn-game bg-amber-400 text-amber-950 font-display font-extrabold px-5 py-3 rounded-full shadow-[0_4px_0_#b45309]"
+            >
+              Main Maneh 🔄
+            </button>
+            <button
+              onclick="exitGame()"
+              class="btn-game bg-white text-emerald-900 font-display font-extrabold px-5 py-3 rounded-full shadow-[0_4px_0_#94a3b8]"
+            >
+              Keluar 🚪
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script src="assets/audio/manifest.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
