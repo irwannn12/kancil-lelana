@@ -320,7 +320,15 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (data.lang) state.lang = data.lang;
+    if (data.lang) {
+      state.lang = data.lang;
+      const tNg = document.getElementById("lang-ngoko-btn");
+      const tKr = document.getElementById("lang-krama-btn");
+      if (tNg && tKr) {
+        tNg.className = state.lang === "ngoko" ? "px-2.5 py-1 rounded-xl transition-all bg-amber-500 text-white shadow-sm" : "px-2.5 py-1 rounded-xl transition-all text-amber-800";
+        tKr.className = state.lang === "krama" ? "px-2.5 py-1 rounded-xl transition-all bg-amber-500 text-white shadow-sm" : "px-2.5 py-1 rounded-xl transition-all text-amber-800";
+      }
+    }
     if (typeof data.stars === "number") state.stars = data.stars;
     if (data.posStars) state.posStars = { ...state.posStars, ...data.posStars };
     if (Array.isArray(data.collectedHotspots)) {
@@ -623,6 +631,7 @@ function openPos(pos) {
   } else if (pos === "pos4") {
     document.getElementById("pos4-close-message").classList.add("hidden");
     selectGuritTheme(state.selectedGuritTheme || "udan");
+    AudioEngine.speak("", "pos4-intro");
     kancilReact("idle", state.lang === "ngoko" ? "Pilih tema favoritmu, banjur susun 4 larik geguritan endah!" : "Pilih tema favoritmu, lajeng susun 4 larik geguritan endah!");
   } else if (pos === "reward") {
     renderRewardScreen();

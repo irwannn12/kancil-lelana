@@ -45,9 +45,10 @@ window.AUDIO_ASSET_MANIFEST = {
   "pos2-example-ngoko": "assets/audio/contoh menceritakan kembali.m4a",
   "pos2-finish": "assets/audio/pos2-finish.mp3",
 
-  // --- POS 3 & 4 (Kancil GR 1-12: cek isinya, kalau beda tinggal ganti angkanya) ---
+  // --- POS 3 & 4 ---
   "pos3-intro": "assets/audio/Kancil GR 1.m4a",
   "geguritan-full": "assets/audio/Geguritan alamku.m4a",
   cublak: "assets/audio/cublak.mp3",
+  "pos4-intro": "assets/audio/Pos 4.m4a",
   "pos4-result": "assets/audio/Kancil GR 9.m4a",
 };
